@@ -70,3 +70,18 @@ export function parseCalendarDate(raw: unknown): string | null {
   }
   return null;
 }
+
+/**
+ * 截止时间毫秒戳（`bidScoreEngine` 与 `tracker` 共用 SSOT）：
+ * 纯日期 `YYYY-MM-DD` 按本地当日 23:59:59.999 计，缺秒的 `YYYY-MM-DDTHH:mm` 补 `:00`。
+ */
+export function deadlineMs(deadline: string | null | undefined): number | null {
+  if (deadline === undefined || deadline === null) return null;
+  const trimmed = deadline.trim();
+  if (trimmed === "") return null;
+  const value = /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? `${trimmed}T23:59:59.999` : trimmed;
+  const time = value.includes("T") ? value.slice(value.indexOf("T") + 1) : "";
+  const iso = time !== "" && (time.match(/:/g)?.length ?? 0) === 1 ? `${value}:00` : value;
+  const parsed = Date.parse(iso);
+  return Number.isFinite(parsed) ? parsed : null;
+}

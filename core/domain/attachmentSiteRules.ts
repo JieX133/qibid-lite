@@ -5,7 +5,7 @@
  * 夹具 HTML 里没有 download()/downloadFile() 等调用（已全量扫过），模板按公开页常见写法钉死，并在测试里用片段覆盖。
  */
 
-import { htmlToText } from "./htmlExtract.ts";
+import { htmlToText } from "./htmlCore.ts";
 import { loginBoxDominates, loginBoxTextFromHtml } from "./loginPage.ts";
 
 export const USER_GATE_RE = /验证码|captcha|滑动验证|安全验证|请登录|登录后查看/i;

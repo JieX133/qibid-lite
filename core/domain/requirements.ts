@@ -1,5 +1,5 @@
 // Copyright (c) 2026 中山市零启数字科技有限公司. All rights reserved.
-import type { DocTable } from "../docExtract.ts";
+import type { DocTable } from "./types.ts";
 import type { FactLocator } from "./tenderFacts.ts";
 
 /**

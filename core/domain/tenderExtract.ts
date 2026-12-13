@@ -1023,13 +1023,18 @@ export function extractTenderFacts(
   } else {
     facts.ceilingWan = labeledAmount(blob, /最高限价(?!单价)(?:（如有）)?|控制价|拦标价/);
   }
-  if (/磋商保证金[：:]\s*无/.test(blob) || /投标保证金[：:]\s*(?:无|0(?:\.0+)?\s*(?:万元?)?)/.test(blob)
-    || /保证金[：:]\s*(?:无|0(?:\.0+)?\s*(?:万元?)?)/.test(blob)) {
+  const explicitDepositZero = /(?:投标|磋商|响应)保证金[：:]\s*(?:人民币\s*)?(?:无|0(?:\.0+)?(?![.\d])\s*(?:万元?)?)/.test(blob);
+  const explicitDepositAmount = labeledAmount(blob, /投标保证金金额|投标保证金[：:]|磋商保证金[：:]|响应保证金[：:]/);
+  if (explicitDepositZero) {
+    facts.depositWan = 0;
+  } else if (explicitDepositAmount !== null) {
+    facts.depositWan = explicitDepositAmount;
+  } else if (/(?<!履约|质保|质量|农民工工资)保证金[：:]\s*(?:人民币\s*)?(?:无|0(?:\.0+)?(?![.\d])\s*(?:万元?)?)/.test(blob)) {
     facts.depositWan = 0;
   } else if (/不[收取需]{1,2}投标保证金|不收取投标保证金/.test(blob)) {
     facts.depositWan = null;
   } else {
-    facts.depositWan = labeledAmount(blob, /投标保证金金额|保证金金额[：:]|投标保证金[：:]|磋商保证金[：:]|保证金[：:]/);
+    facts.depositWan = labeledAmount(blob, /(?<!履约|质保|质量|农民工工资)保证金金额[：:]|(?<!履约|质保|质量|农民工工资)保证金[：:]/);
   }
   facts.depositForms = extractDepositForms(nearKeyword(blob, /保证金|缴纳形式/, 80).join("\n") || blob);
 

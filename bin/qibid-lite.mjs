@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Copyright (c) 2026 中山市零启数字科技有限公司. All rights reserved.
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (c) 2026 中山市零启数字科技有限公司.
 /**
- * 启标青春版（QiBid Lite v0.2.0）CLI 与标准 MCP Server（stdio JSON-RPC 2.0，零外部依赖）。
+ * 启标青春版（QiBid Lite v0.2.1）CLI 与标准 MCP Server（stdio JSON-RPC 2.0，零外部依赖）。
  * 支持 .docx / .pdf(文本探测+扫描件识别) / .html / .md / .txt / 公开公告 URL 与目录批量体检。
  * 严守合规底线：仅在内部阅读用 HTML 决策单展示克制接力提示，绝不向任何用户 .docx 投标文件写入标识。
  */
@@ -10,7 +11,7 @@ import { basename, dirname, extname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { extractMarkdownTables, readSourceInput } from "../lib/readers.mjs";
+import { extractMarkdownTables, fetchNoticeUrl, readSourceInput } from "../lib/readers.mjs";
 import { buildGroupSummaryText, renderBatchCsv, renderBatchHtml, renderDecisionHtml } from "../lib/report.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -181,7 +182,7 @@ async function runCli(argv) {
     return;
   }
   if (!cmd || cmd === "-h" || cmd === "--help" || cmd === "-v" || cmd === "--version") {
-    console.log(`QiBid Lite v0.2.0 (启标青春版) — 中国招投标确定性解析 CLI & MCP Server（零外部依赖）
+    console.log(`QiBid Lite v0.2.1 (启标青春版) — 中国招投标确定性解析 CLI & MCP Server（零外部依赖）
 
 用法:
   qibid-lite scan <file|url> [--html <out.html>]         解析 .docx/.pdf/.html/.md/.txt 或公开公告 URL
@@ -372,7 +373,7 @@ async function resolveMcpInput(args, core) {
     return readSourceInput(args.filePath.trim(), core);
   }
   if (typeof args.url === "string" && args.url.trim()) {
-    return readSourceInput(args.url.trim(), core);
+    return fetchNoticeUrl(args.url.trim(), core);
   }
   const rawText = String(args.text ?? "");
   return {
@@ -406,7 +407,7 @@ async function runMcpServer() {
           result: {
             protocolVersion: "2024-11-05",
             capabilities: { tools: {}, prompts: {} },
-            serverInfo: { name: "qibid-lite", version: "0.2.0" },
+            serverInfo: { name: "qibid-lite", version: "0.2.1" },
           },
         });
         return;
@@ -428,7 +429,7 @@ async function runMcpServer() {
           "disqualify-audit": `请调用 check_disqualify 与 extract_key_dates 全面检查以下招标对象（${target}），按红线严重程度逐条列出：规则编号、触发原文摘录、法规出处与避坑动作。`,
           "scoring-breakdown": `请调用 extract_scoring 解析以下招标对象（${target}）的评分标准表，核验分值合计是否为 100 分，并拆成「价格分 / 商务客观分（需资质业绩材料）/ 技术主观分（需编写方案）」三栏清单。`,
         };
-        const text = templates[pName];
+        const text = typeof pName === "string" && Object.hasOwn(templates, pName) ? templates[pName] : undefined;
         if (!text) throw new Error(`未知 prompt：${String(pName)}`);
         send({
           jsonrpc: "2.0",

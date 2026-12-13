@@ -1,8 +1,5 @@
-//#region \0rolldown/runtime.js
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod), cb = null), mod.exports);
 
-//#endregion
-//#region core/domain/textDecode.ts
 /**
 * 纯函数文本字节解码器（UTF-8 / UTF-16LE / UTF-16BE / GB18030 自动嗅探）。
 * 独立于 projectVault.ts，供 docExtract 与开源核心包 qibid-core 零耦合复用。
@@ -60,8 +57,6 @@ function decodeTextBytes(bytes, opts) {
 	return preferUtf16IfMoreCjk(bytes, chosen);
 }
 
-//#endregion
-//#region core/domain/tenderValues.ts
 const CN_DIGITS = {
 	零: 0,
 	〇: 0,
@@ -151,8 +146,8 @@ function normalizeAmountWan(text) {
 	};
 	for (const match of text.matchAll(/([零〇一二三四五六七八九十百千万亿壹贰叁肆伍陆柒捌玖拾佰仟两]+)万元?整?/g)) {
 		const token = match[1] ?? "";
-		const n = chineseToInt(token);
-		push(match.index ?? 0, n === null ? null : token.includes("万") ? n / 1e4 : n, "wan");
+		const n = token.includes("万") ? chineseToInt(token) : chineseToInt(`${token}万`);
+		push(match.index ?? 0, n === null ? null : token.includes("万") ? n : n / 1e4, "wan");
 	}
 	for (const match of text.matchAll(/[¥￥]?\s*([\d,]+(?:\.\d+)?)/g)) {
 		const n = parseArabic(match[1] ?? "");
@@ -218,8 +213,6 @@ function collectDateTimes(text) {
 	return hits;
 }
 
-//#endregion
-//#region core/domain/keyDates.ts
 /**
 * J-1 关键日程：招标公告里递交截止之外的硬日期——获取文件截止、提疑截止、
 * 保证金到账、开标解密、现场踏勘。抽取只做确定性规则；日期写法复用
@@ -326,8 +319,6 @@ function extractKeyDates(text) {
 	return out;
 }
 
-//#endregion
-//#region core/domain/submissionRoute.ts
 /**
 * J-3 递交方式与平台操作：公告里「在哪投、用什么客户端、要不要 CA/解密」。
 * 确定性抽取——每个非空字段都带原文行；没有就不编，整条都没有返回 null。
@@ -433,8 +424,6 @@ function extractSubmissionRoute(text) {
 	return route.mode !== null || route.platform !== null || route.clientTool !== null || route.eSign !== null || route.decryptRule !== null || route.remoteOpening !== null || route.uploadLimits !== null ? route : null;
 }
 
-//#endregion
-//#region core/domain/challengeRegime.ts
 const GOV_HARD = /政府采购法|政府采购网|ccgp\.gov\.cn|政府购买服务/;
 const GOV_VOCAB = /采购单位|采购人|采购代理机构/;
 const GOV_CONTEXT = /供应商|竞争性磋商|竞争性谈判|单一来源|询价|质疑/;
@@ -499,8 +488,6 @@ function extractRegimeSignals(text) {
 	};
 }
 
-//#endregion
-//#region core/domain/noticeQuotes.ts
 /** Verbatim quotes grounded in notice text for the human-verified public corpus. */
 const LAW = "满足《中华人民共和国政府采购法》第二十二条规定";
 const LAW2 = "具备《中华人民共和国政府采购法》第二十二条第一款的条件";
@@ -947,8 +934,6 @@ function quoteSoftFields(corpus) {
 	return quoted;
 }
 
-//#endregion
-//#region core/domain/scoringExtract.ts
 function partOf(section, name, basis) {
 	const text = `${section} ${name}`;
 	if (/价格|报价/.test(name) || /^价格/.test(section)) return "价格";
@@ -1489,8 +1474,6 @@ function scoringFromTableText(text, relPath, options = {}) {
 	return rows.map((row, index) => detail(`s${index + 1}`, partOf(row.group, row.name, row.basis), row.name, row.maxScore, row.basis, { relPath }, kindHintOf(row.group)));
 }
 
-//#endregion
-//#region core/domain/scoringValidate.ts
 function inferDeclaredTotal(text, itemMaxScores = []) {
 	const itemMax = itemMaxScores.length > 0 ? Math.max(...itemMaxScores) : void 0;
 	const zongfen = [];
@@ -1505,8 +1488,6 @@ function inferDeclaredTotal(text, itemMaxScores = []) {
 	if (manfen.length > 0) return Math.max(...manfen);
 }
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/util.cjs
 var require_util = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.CONSTANT_CATCH = exports.Class = exports.BIGINT_FORMAT_RANGES = exports.NUMBER_FORMAT_RANGES = exports.primitiveTypes = exports.propertyKeyTypes = exports.getParsedType = exports.allowsEval = exports.captureStackTrace = void 0;
@@ -2290,8 +2271,6 @@ var require_util = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/core.cjs
 var require_core$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var _a;
 	Object.defineProperty(exports, "__esModule", { value: true });
@@ -2430,8 +2409,6 @@ var require_core$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/errors.cjs
 var require_errors$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -2703,8 +2680,6 @@ var require_errors$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/parse.cjs
 var require_parse$2 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -2991,8 +2966,6 @@ var require_parse$2 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/regexes.cjs
 var require_regexes = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -3182,8 +3155,6 @@ var require_regexes = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/checks.cjs
 var require_checks$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -3690,8 +3661,6 @@ var require_checks$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/doc.cjs
 var require_doc = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.Doc = void 0;
@@ -3751,8 +3720,6 @@ var require_doc = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/versions.cjs
 var require_versions = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.version = void 0;
@@ -3784,8 +3751,6 @@ var require_versions = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/schemas.cjs
 var require_schemas$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -6031,8 +5996,6 @@ var require_schemas$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/memoizer.cjs
 var require_memoizer = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -6355,8 +6318,6 @@ var require_memoizer = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ar.cjs
 var require_ar = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -6500,8 +6461,6 @@ var require_ar = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/az.cjs
 var require_az = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -6645,8 +6604,6 @@ var require_az = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/be.cjs
 var require_be = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -6829,8 +6786,6 @@ var require_be = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/bg.cjs
 var require_bg = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -6984,8 +6939,6 @@ var require_bg = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/bn.cjs
 var require_bn = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -7129,8 +7082,6 @@ var require_bn = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ca.cjs
 var require_ca = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -7274,8 +7225,6 @@ var require_ca = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ckb.cjs
 var require_ckb = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -7449,8 +7398,6 @@ var require_ckb = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/cs.cjs
 var require_cs = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -7600,8 +7547,6 @@ var require_cs = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/da.cjs
 var require_da = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -7756,8 +7701,6 @@ var require_da = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/de.cjs
 var require_de = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -7905,8 +7848,6 @@ var require_de = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/el.cjs
 var require_el = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -8050,8 +7991,6 @@ var require_el = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/en.cjs
 var require_en = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -8196,8 +8135,6 @@ var require_en = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/eo.cjs
 var require_eo = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -8346,8 +8283,6 @@ var require_eo = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/es.cjs
 var require_es = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -8515,8 +8450,6 @@ var require_es = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/fa.cjs
 var require_fa = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -8664,8 +8597,6 @@ var require_fa = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/fi.cjs
 var require_fi = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -8825,8 +8756,6 @@ var require_fi = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/fr.cjs
 var require_fr = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -8988,8 +8917,6 @@ var require_fr = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/fr-CA.cjs
 var require_fr_CA = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -9133,8 +9060,6 @@ var require_fr_CA = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/gu.cjs
 var require_gu = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -9278,8 +9203,6 @@ var require_gu = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/he.cjs
 var require_he = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -9649,8 +9572,6 @@ var require_he = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/hi.cjs
 var require_hi = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -9794,8 +9715,6 @@ var require_hi = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/hr.cjs
 var require_hr = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -9953,8 +9872,6 @@ var require_hr = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/hu.cjs
 var require_hu = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -10102,8 +10019,6 @@ var require_hu = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/hy.cjs
 var require_hy = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -10289,8 +10204,6 @@ var require_hy = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/id.cjs
 var require_id = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -10434,8 +10347,6 @@ var require_id = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/is.cjs
 var require_is = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -10583,8 +10494,6 @@ var require_is = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/it.cjs
 var require_it = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -10732,8 +10641,6 @@ var require_it = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ja.cjs
 var require_ja = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -10881,8 +10788,6 @@ var require_ja = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ka.cjs
 var require_ka = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -11033,8 +10938,6 @@ var require_ka = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/km.cjs
 var require_km = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -11183,8 +11086,6 @@ var require_km = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/kh.cjs
 var require_kh = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __importDefault = exports && exports.__importDefault || function(mod) {
 		return mod && mod.__esModule ? mod : { "default": mod };
@@ -11199,8 +11100,6 @@ var require_kh = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/kn.cjs
 var require_kn = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -11344,8 +11243,6 @@ var require_kn = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ko.cjs
 var require_ko = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -11493,8 +11390,6 @@ var require_ko = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/lt.cjs
 var require_lt = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -11719,8 +11614,6 @@ var require_lt = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/mk.cjs
 var require_mk = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -11868,8 +11761,6 @@ var require_mk = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ms.cjs
 var require_ms = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -12016,8 +11907,6 @@ var require_ms = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ne.cjs
 var require_ne = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -12161,8 +12050,6 @@ var require_ne = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/nl.cjs
 var require_nl = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -12311,8 +12198,6 @@ var require_nl = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/nn.cjs
 var require_nn = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -12460,8 +12345,6 @@ var require_nn = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/no.cjs
 var require_no = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -12609,8 +12492,6 @@ var require_no = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ota.cjs
 var require_ota = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -12759,8 +12640,6 @@ var require_ota = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ps.cjs
 var require_ps = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -12908,8 +12787,6 @@ var require_ps = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/pl.cjs
 var require_pl = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -13057,8 +12934,6 @@ var require_pl = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/pt.cjs
 var require_pt = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -13288,8 +13163,6 @@ var require_pt = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/pt-BR.cjs
 var require_pt_BR = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -13519,8 +13392,6 @@ var require_pt_BR = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ro.cjs
 var require_ro = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -13677,8 +13548,6 @@ var require_ro = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ru.cjs
 var require_ru = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -13861,8 +13730,6 @@ var require_ru = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/sk.cjs
 var require_sk = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -14012,8 +13879,6 @@ var require_sk = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/sl.cjs
 var require_sl = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -14161,8 +14026,6 @@ var require_sl = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/sv.cjs
 var require_sv = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -14310,8 +14173,6 @@ var require_sv = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ta.cjs
 var require_ta = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -14460,8 +14321,6 @@ var require_ta = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/tg.cjs
 var require_tg = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -14612,8 +14471,6 @@ var require_tg = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/th.cjs
 var require_th = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -14762,8 +14619,6 @@ var require_th = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/tk.cjs
 var require_tk = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -14905,8 +14760,6 @@ var require_tk = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/tr.cjs
 var require_tr = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -15050,8 +14903,6 @@ var require_tr = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/uk.cjs
 var require_uk = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -15199,8 +15050,6 @@ var require_uk = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ua.cjs
 var require_ua = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __importDefault = exports && exports.__importDefault || function(mod) {
 		return mod && mod.__esModule ? mod : { "default": mod };
@@ -15215,8 +15064,6 @@ var require_ua = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/ur.cjs
 var require_ur = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -15365,8 +15212,6 @@ var require_ur = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/uz.cjs
 var require_uz = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -15514,8 +15359,6 @@ var require_uz = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/vi.cjs
 var require_vi = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -15663,8 +15506,6 @@ var require_vi = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/zh-CN.cjs
 var require_zh_CN = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -15813,8 +15654,6 @@ var require_zh_CN = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/zh-TW.cjs
 var require_zh_TW = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -15958,8 +15797,6 @@ var require_zh_TW = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/yo.cjs
 var require_yo = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -16107,8 +15944,6 @@ var require_yo = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = exports.default;
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/locales/index.cjs
 var require_locales = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __importDefault = exports && exports.__importDefault || function(mod) {
 		return mod && mod.__esModule ? mod : { "default": mod };
@@ -16580,8 +16415,6 @@ var require_locales = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/registries.cjs
 var require_registries = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var _a;
 	Object.defineProperty(exports, "__esModule", { value: true });
@@ -16657,8 +16490,6 @@ var require_registries = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/compile.cjs
 var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -18204,8 +18035,6 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/api.cjs
 var require_api = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -19467,8 +19296,6 @@ var require_api = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/to-json-schema.cjs
 var require_to_json_schema = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.createStandardJSONSchemaMethod = exports.createToJSONSchemaMethod = void 0;
@@ -19950,8 +19777,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/json-schema-processors.cjs
 var require_json_schema_processors = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -20698,8 +20523,6 @@ var require_json_schema_processors = /* @__PURE__ */ __commonJSMin(((exports) =>
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/json-schema-generator.cjs
 var require_json_schema_generator = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.JSONSchemaGenerator = void 0;
@@ -20818,8 +20641,6 @@ var require_json_schema_generator = /* @__PURE__ */ __commonJSMin(((exports) => 
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/json-schema.cjs
 var require_json_schema = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	(function() {
@@ -20845,8 +20666,6 @@ var require_json_schema = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/index.cjs
 var require_core = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -20944,8 +20763,6 @@ var require_core = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/checks.cjs
 var require_checks = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.slugify = exports.toUpperCase = exports.toLowerCase = exports.trim = exports.normalize = exports.overwrite = exports.mime = exports.properties = exports.property = exports.endsWith = exports.startsWith = exports.includes = exports.uppercase = exports.lowercase = exports.regex = exports.length = exports.minLength = exports.maxLength = exports.size = exports.minSize = exports.maxSize = exports.multipleOf = exports.nonnegative = exports.nonpositive = exports.negative = exports.positive = exports.gte = exports.gt = exports.lte = exports.lt = void 0;
@@ -21153,8 +20970,6 @@ var require_checks = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/errors.cjs
 var require_errors = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -21264,8 +21079,6 @@ var require_errors = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/parse.cjs
 var require_parse$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -21350,8 +21163,6 @@ var require_parse$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/schemas.cjs
 var require_schemas = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -22960,8 +22771,6 @@ var require_schemas = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/compat.cjs
 var require_compat = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -23060,8 +22869,6 @@ var require_compat = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/iso.cjs
 var require_iso = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -23162,8 +22969,6 @@ var require_iso = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/from-json-schema.cjs
 var require_from_json_schema = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -23793,8 +23598,6 @@ var require_from_json_schema = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/core/visit.cjs
 var require_visit = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -24031,8 +23834,6 @@ var require_visit = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/deep-partial.cjs
 var require_deep_partial = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -24102,8 +23903,6 @@ var require_deep_partial = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/in-out.cjs
 var require_in_out = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -24194,8 +23993,6 @@ var require_in_out = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/coerce.cjs
 var require_coerce = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -24274,8 +24071,6 @@ var require_coerce = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/v4/classic/external.cjs
 var require_external = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -24543,8 +24338,6 @@ var require_external = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region ../../node_modules/.pnpm/zod@4.6.5/node_modules/zod/index.cjs
 var require_zod = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
 		if (k2 === void 0) k2 = k;
@@ -24609,8 +24402,6 @@ var require_zod = /* @__PURE__ */ __commonJSMin(((exports) => {
 	})();
 }));
 
-//#endregion
-//#region core/domain/tenderFacts.ts
 var import_zod = require_zod();
 /**
 * 010 · 招标文件事实（看标产物，落盘 `看标/facts.json`）。
@@ -24825,8 +24616,6 @@ function emptyTenderFacts(projectId, extractedAt = (/* @__PURE__ */ new Date()).
 	};
 }
 
-//#endregion
-//#region core/domain/tenderExtract.ts
 const TOC_LINE = /[.…·．]{2,}\s*\d+\s*$/;
 const CHAPTER_HEADING = /^(第[一二三四五六七八九十百0-9]+[章节部分](?:\s+\S.*)?)$/;
 const NUMBERED_HEADING = /^(\d+(?:\.\d+)*)\s+\S/;
@@ -25653,9 +25442,13 @@ function extractTenderFacts(sections, sourceFiles, projectId) {
 	else if (yuanValues.size === 1) facts.ceilingWan = [...yuanValues][0] / 1e4;
 	else if (yuanValues.size > 1 || /最高限价[(（]元[)）]/.test(nfkcFull)) facts.ceilingWan = null;
 	else facts.ceilingWan = labeledAmount(blob, /最高限价(?!单价)(?:（如有）)?|控制价|拦标价/);
-	if (/磋商保证金[：:]\s*无/.test(blob) || /投标保证金[：:]\s*(?:无|0(?:\.0+)?\s*(?:万元?)?)/.test(blob) || /保证金[：:]\s*(?:无|0(?:\.0+)?\s*(?:万元?)?)/.test(blob)) facts.depositWan = 0;
+	const explicitDepositZero = /(?:投标|磋商|响应)保证金[：:]\s*(?:人民币\s*)?(?:无|0(?:\.0+)?(?![.\d])\s*(?:万元?)?)/.test(blob);
+	const explicitDepositAmount = labeledAmount(blob, /投标保证金金额|投标保证金[：:]|磋商保证金[：:]|响应保证金[：:]/);
+	if (explicitDepositZero) facts.depositWan = 0;
+	else if (explicitDepositAmount !== null) facts.depositWan = explicitDepositAmount;
+	else if (/(?<!履约|质保|质量|农民工工资)保证金[：:]\s*(?:人民币\s*)?(?:无|0(?:\.0+)?(?![.\d])\s*(?:万元?)?)/.test(blob)) facts.depositWan = 0;
 	else if (/不[收取需]{1,2}投标保证金|不收取投标保证金/.test(blob)) facts.depositWan = null;
-	else facts.depositWan = labeledAmount(blob, /投标保证金金额|保证金金额[：:]|投标保证金[：:]|磋商保证金[：:]|保证金[：:]/);
+	else facts.depositWan = labeledAmount(blob, /(?<!履约|质保|质量|农民工工资)保证金金额[：:]|(?<!履约|质保|质量|农民工工资)保证金[：:]/);
 	facts.depositForms = extractDepositForms(nearKeyword(blob, /保证金|缴纳形式/, 80).join("\n") || blob);
 	facts.deadline = pickDateTime(blob, "deadline") ?? normalizeDateTime(firstLineValue(blob, /(?:提交|递交).{0,16}截止时间[：:]\s*(\S[^\n]{0,80})/) || firstLineValue(blob, /投标截止时间[：:]\s*(\S[^\n]{0,80})/) || sameLineSpacedValue(blob, /(?:提交|递交).{0,16}截止时间/) || sameLineSpacedValue(blob, /投标截止时间/) || sameLineSpacedValue(blob, /递交截止时间/) || nextLineAfterLabel(blob, /(?:提交|递交).{0,16}截止时间/) || nextLineAfterLabel(blob, /投标截止时间/) || nextLineAfterLabel(blob, /递交截止时间/) || nextLineAfterLabel(blob, /截止时间/));
 	facts.openAt = pickDateTime(blob, "open") ?? (/开标|开启/.test(blob) ? facts.deadline : null);
@@ -25814,8 +25607,6 @@ function extractTenderFacts(sections, sourceFiles, projectId) {
 	return facts;
 }
 
-//#endregion
-//#region core/rules/disqualify/common.ts
 const COMMON_DISQUALIFY_RULES = [
 	{
 		id: "DQ-C-sign-seal",
@@ -26083,8 +25874,6 @@ const COMMON_DISQUALIFY_RULES = [
 	}
 ];
 
-//#endregion
-//#region core/rules/disqualify/goods.ts
 const GOODS_DISQUALIFY_RULES = [
 	{
 		id: "DQ-G-ccc",
@@ -26176,8 +25965,6 @@ const GOODS_DISQUALIFY_RULES = [
 	}
 ];
 
-//#endregion
-//#region core/rules/disqualify/services.ts
 const SERVICES_DISQUALIFY_RULES = [
 	{
 		id: "DQ-S-onsite",
@@ -26258,8 +26045,6 @@ const SERVICES_DISQUALIFY_RULES = [
 	}
 ];
 
-//#endregion
-//#region core/rules/disqualify/works.ts
 const WORKS_DISQUALIFY_RULES = [
 	{
 		id: "DQ-W-safety-lic",
@@ -26340,8 +26125,6 @@ const WORKS_DISQUALIFY_RULES = [
 	}
 ];
 
-//#endregion
-//#region core/rules/disqualify/types.ts
 const DISQUALIFY_PACKS = [
 	"common",
 	"goods",
@@ -26349,8 +26132,6 @@ const DISQUALIFY_PACKS = [
 	"works"
 ];
 
-//#endregion
-//#region core/rules/disqualify/check.ts
 const DISQUALIFY_RULES = [
 	...COMMON_DISQUALIFY_RULES,
 	...GOODS_DISQUALIFY_RULES,
@@ -26408,8 +26189,6 @@ function checkDisqualify(input) {
 	return hits;
 }
 
-//#endregion
-//#region core/domain/visibleNotice.ts
 const OCR_DICT_MISMATCH = "本机识别字典与模型对不上，请到设置重新安装本机识别";
 const OCR_RECOGNITION_FAILED = "本机识别失败，请改用能看图的模型，或到设置重新安装本机识别";
 const OCR_DICT_EN = /charactersDictionary|Recognition CTC|output classes|CTC blank|model output classes/i;
@@ -26422,8 +26201,6 @@ function visibleRuntimeNotice(message) {
 	return message;
 }
 
-//#endregion
-//#region core/domain/renderReading.ts
 const SECTION_ORDER = [
 	{
 		title: "资格要求",
@@ -26507,8 +26284,6 @@ function renderReading(facts) {
 	].join("\n");
 }
 
-//#endregion
-//#region ../../node_modules/.pnpm/node-html-parser@9.0.4/node_modules/node-html-parser/dist/index.cjs
 var require_dist = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperties(exports, {
 		__esModule: { value: true },
@@ -31477,9 +31252,46 @@ var require_dist = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.valid = valid;
 }));
 
-//#endregion
-//#region core/domain/loginPage.ts
 var import_dist = require_dist();
+/**
+* 零内部依赖的纯 HTML / URL 文本底座：
+* 收拢 `htmlExtract`、`attachmentFinder`、`loginPage`、`attachmentSiteRules`、`dedupe`、`ccgp*`、`browser` 共用的基础原语，
+* 打破 `domain/` 内部环与跨层重复实现（ADR-002）。
+*/
+const ENTITY = {
+	amp: "&",
+	lt: "<",
+	gt: ">",
+	quot: "\"",
+	apos: "'",
+	nbsp: " ",
+	"#39": "'"
+};
+/** 码点合法区间：BMP 外到 0x10FFFF；UTF-16 代理区 D800–DFFF 不允许。超界实体保留原文，不抛错。 */
+function cpOrLiteral(all, cp) {
+	return Number.isInteger(cp) && cp >= 0 && cp <= 1114111 && !(cp >= 55296 && cp <= 57343) ? String.fromCodePoint(cp) : all;
+}
+function decodeHtml(text) {
+	return text.replace(/&#x([0-9a-f]+);/gi, (all, hex) => cpOrLiteral(all, Number.parseInt(hex, 16))).replace(/&#(\d+);/g, (all, dec) => cpOrLiteral(all, Number(dec))).replace(/&([a-z#0-9]+);/gi, (m, name) => ENTITY[name.toLowerCase()] ?? m);
+}
+function stripTags(html) {
+	return decodeHtml(html.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+}
+function htmlToText(html, cap = 4e4) {
+	return decodeHtml(html.replace(/<(script|style|noscript|iframe)[\s\S]*?<\/\1>/gi, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_all, level, inner) => `\n${"#".repeat(Math.min(4, Number(level)))} ${stripTags(inner)}\n`).replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|section|article)>/gi, "\n").replace(/<\/tr>/gi, "\n").replace(/<\/t[dh]>/gi, " | ").replace(/<[^>]+>/g, "")).replace(/\u00a0/g, " ").replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, cap);
+}
+function resolveUrl(href, base) {
+	const raw = decodeHtml(href).trim();
+	if (raw === "" || raw.startsWith("#")) return null;
+	try {
+		const u = new URL(raw, base);
+		if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+		return u.toString();
+	} catch {
+		return null;
+	}
+}
+
 /**
 * B4 登录页特征判定：页面特征（快照），不读 Cookie。
 * 命中任一即当登录页：
@@ -31558,8 +31370,6 @@ function isLoginPage(page) {
 	return CREDENTIAL_RE.test(html) || LOGIN_CONTROL_RE.test(html);
 }
 
-//#endregion
-//#region core/domain/attachmentSiteRules.ts
 function resolveHttp(arg, base) {
 	const raw = arg.trim();
 	if (raw === "" || /^javascript:/i.test(raw)) return null;
@@ -31649,8 +31459,6 @@ function urlFromOnclick(source, base) {
 	return null;
 }
 
-//#endregion
-//#region core/domain/attachmentFinder.ts
 /**
 * 从公告 HTML 里找附件。用 node-html-parser 建 DOM，不再用正则切标签。
 * 不引用 htmlExtract，避免环。
@@ -31663,18 +31471,6 @@ const FILE_URL_HINT = /oss\/download|fileApi\/|gpx-public-file|downloadFile|file
 const NAV_DOWNLOAD = /下载中心|APP\s*下载|客户端下载|软件下载|资料下载|下载专区|手机下载|扫码下载/;
 const BARE_URL = /https?:\/\/[^\s"'<>]+?\.(?:pdf|docx?|xlsx?|wps|et|zip|rar|7z|txt|ofd|gef)(?:\?[^\s"'<>]*)?/gi;
 const JSON_KEY = /["']?(?:fileUrl|attachUrl|filePath|fileURL|attachURL)["']?\s*[:=]\s*["']([^"']+)["']/gi;
-function decodeHtml$1(text) {
-	return text.replace(/&#x([0-9a-f]+);/gi, (_m, hex) => String.fromCodePoint(Number.parseInt(hex, 16))).replace(/&#(\d+);/g, (_m, dec) => String.fromCodePoint(Number(dec))).replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, "\"").replace(/&#39;|&apos;/gi, "'").replace(/&nbsp;/gi, " ");
-}
-function resolveUrl(href, base) {
-	const raw = decodeHtml$1(href).trim();
-	if (raw === "" || raw.startsWith("#") || /^(javascript|mailto|tel):/i.test(raw)) return null;
-	try {
-		return new URL(raw, base).toString();
-	} catch {
-		return null;
-	}
-}
 function fileNameFromUrl(url) {
 	try {
 		const path = new URL(url).pathname.split("/").pop() ?? "";
@@ -31713,7 +31509,7 @@ function add(bucket, item) {
 	if (readable.length > prev.name.length) prev.name = readable;
 }
 function attr(el, name) {
-	return decodeHtml$1(el.getAttribute(name) ?? "").trim();
+	return decodeHtml(el.getAttribute(name) ?? "").trim();
 }
 function scanDocument(html, base, frameUrl, bucket) {
 	let root;
@@ -31726,7 +31522,7 @@ function scanDocument(html, base, frameUrl, bucket) {
 	for (const el of root.querySelectorAll("a")) {
 		const href = attr(el, "href");
 		const onclick = attr(el, "onclick");
-		const text = decodeHtml$1(el.text ?? "").replace(/\s+/g, " ").trim();
+		const text = decodeHtml(el.text ?? "").replace(/\s+/g, " ").trim();
 		const title = attr(el, "title");
 		const label = text.length >= title.length ? text : title;
 		const id = attr(el, "id");
@@ -31771,7 +31567,8 @@ function scanDocument(html, base, frameUrl, bucket) {
 			"data-file",
 			"data-download"
 		]) {
-			const dataUrl = resolveUrl(attr(el, key), base);
+			const raw = attr(el, key);
+			const dataUrl = resolveUrl(raw, base);
 			if (dataUrl === null) continue;
 			add(bucket, {
 				name: label || fileNameFromUrl(dataUrl) || "附件",
@@ -31784,7 +31581,7 @@ function scanDocument(html, base, frameUrl, bucket) {
 	}
 	for (const el of root.querySelectorAll("[data-url], [data-href], [data-file], [data-download]")) {
 		if (el.tagName.toUpperCase() === "A") continue;
-		const label = decodeHtml$1(el.text ?? "").replace(/\s+/g, " ").trim();
+		const label = decodeHtml(el.text ?? "").replace(/\s+/g, " ").trim();
 		for (const key of [
 			"data-url",
 			"data-href",
@@ -31803,7 +31600,8 @@ function scanDocument(html, base, frameUrl, bucket) {
 		}
 	}
 	for (const el of root.querySelectorAll("iframe, frame, embed, object")) {
-		const url = resolveUrl(attr(el, "src") || attr(el, "data"), base);
+		const raw = attr(el, "src") || attr(el, "data");
+		const url = resolveUrl(raw, base);
 		if (url === null) continue;
 		const via = el.tagName.toUpperCase() === "EMBED" ? "embed" : "iframe";
 		if (isFileUrl(url)) add(bucket, {
@@ -31831,7 +31629,7 @@ function scanDocument(html, base, frameUrl, bucket) {
 		}
 	}
 	BARE_URL.lastIndex = 0;
-	const plain = decodeHtml$1(html);
+	const plain = decodeHtml(html);
 	for (let match = BARE_URL.exec(plain); match !== null; match = BARE_URL.exec(plain)) {
 		const url = resolveUrl(match[0] ?? "", base);
 		if (url === null) continue;
@@ -31858,30 +31656,6 @@ function findAttachments(input) {
 	};
 }
 
-//#endregion
-//#region core/domain/htmlExtract.ts
-/**
-* 与站点无关的 HTML 抽取：从任意列表页挑出公告链接，从任意详情页挑出附件与正文。
-* 不依赖 DOM（服务端运行）；只用稳健的正则 + 打分，宁缺毋滥。
-*/
-const ENTITY = {
-	amp: "&",
-	lt: "<",
-	gt: ">",
-	quot: "\"",
-	apos: "'",
-	nbsp: " ",
-	"#39": "'"
-};
-function decodeHtml(text) {
-	return text.replace(/&#x([0-9a-f]+);/gi, (_m, hex) => String.fromCodePoint(Number.parseInt(hex, 16))).replace(/&#(\d+);/g, (_m, dec) => String.fromCodePoint(Number(dec))).replace(/&([a-z#0-9]+);/gi, (m, name) => ENTITY[name.toLowerCase()] ?? m);
-}
-function stripTags(html) {
-	return decodeHtml(html.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
-}
-function htmlToText(html, cap = 4e4) {
-	return decodeHtml(html.replace(/<(script|style|noscript|iframe)[\s\S]*?<\/\1>/gi, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_all, level, inner) => `\n${"#".repeat(Math.min(4, Number(level)))} ${stripTags(inner)}\n`).replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|section|article)>/gi, "\n").replace(/<\/tr>/gi, "\n").replace(/<\/t[dh]>/gi, " | ").replace(/<[^>]+>/g, "")).replace(/\u00a0/g, " ").replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, cap);
-}
 const FILE_EXT = /\.(pdf|docx?|xlsx?|wps|et|zip|rar|7z|txt|ofd|gef|jpg|png)(?:[?#]|$)/i;
 function kindOf(name, url) {
 	return (FILE_EXT.exec(name)?.[1] ?? FILE_EXT.exec(url)?.[1] ?? "").toLowerCase();
@@ -31920,5 +31694,4 @@ function decodeBody(bytes, contentType = "") {
 	}
 }
 
-//#endregion
 export { checkDisqualify, decodeBody, decodeTextBytes, extractAttachments, extractKeyDates, extractScoring, extractTenderFacts, htmlToText, isLoginPage, renderReading, splitSections };

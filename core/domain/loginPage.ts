@@ -1,6 +1,6 @@
 // Copyright (c) 2026 中山市零启数字科技有限公司. All rights reserved.
 
-import { stripTags } from "./htmlExtract.ts";
+import { stripTags } from "./htmlCore.ts";
 
 /**
  * B4 登录页特征判定：页面特征（快照），不读 Cookie。

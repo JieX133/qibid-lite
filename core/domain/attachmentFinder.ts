@@ -8,6 +8,7 @@
 import { parse, type HTMLElement } from "node-html-parser";
 
 import { urlFromOnclick } from "./attachmentSiteRules.ts";
+import { decodeHtml, resolveUrl } from "./htmlCore.ts";
 
 export type AttachmentVia = "href" | "onclick" | "data-attr" | "iframe" | "embed" | "json" | "text-url";
 export type AttachmentConfidence = "high" | "medium" | "low";
@@ -40,28 +41,6 @@ const FILE_URL_HINT = /oss\/download|fileApi\/|gpx-public-file|downloadFile|file
 const NAV_DOWNLOAD = /下载中心|APP\s*下载|客户端下载|软件下载|资料下载|下载专区|手机下载|扫码下载/;
 const BARE_URL = /https?:\/\/[^\s"'<>]+?\.(?:pdf|docx?|xlsx?|wps|et|zip|rar|7z|txt|ofd|gef)(?:\?[^\s"'<>]*)?/gi;
 const JSON_KEY = /["']?(?:fileUrl|attachUrl|filePath|fileURL|attachURL)["']?\s*[:=]\s*["']([^"']+)["']/gi;
-
-function decodeHtml(text: string): string {
-  return text
-    .replace(/&#x([0-9a-f]+);/gi, (_m, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_m, dec: string) => String.fromCodePoint(Number(dec)))
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, "\"")
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&nbsp;/gi, " ");
-}
-
-function resolveUrl(href: string, base: string): string | null {
-  const raw = decodeHtml(href).trim();
-  if (raw === "" || raw.startsWith("#") || /^(javascript|mailto|tel):/i.test(raw)) return null;
-  try {
-    return new URL(raw, base).toString();
-  } catch {
-    return null;
-  }
-}
 
 function fileNameFromUrl(url: string): string {
   try {

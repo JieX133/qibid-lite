@@ -17,6 +17,9 @@ import type {
 
 export type { InfoType };
 
+/** 表格：行 × 单元格，单元格内多段以换行连接。 */
+export type DocTable = string[][];
+
 export interface RegionPick {
   province: string;
   city: string;

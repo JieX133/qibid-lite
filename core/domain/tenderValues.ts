@@ -69,8 +69,8 @@ export function normalizeAmountWan(text: string): number | null {
   };
   for (const match of text.matchAll(/([零〇一二三四五六七八九十百千万亿壹贰叁肆伍陆柒捌玖拾佰仟两]+)万元?整?/g)) {
     const token = match[1] ?? "";
-    const n = chineseToInt(token);
-    push(match.index ?? 0, n === null ? null : token.includes("万") ? n / 10_000 : n, "wan");
+    const n = token.includes("万") ? chineseToInt(token) : chineseToInt(`${token}万`);
+    push(match.index ?? 0, n === null ? null : (token.includes("万") ? n : n / 10_000), "wan");
   }
   for (const match of text.matchAll(/[¥￥]?\s*([\d,]+(?:\.\d+)?)/g)) {
     const n = parseArabic(match[1] ?? "");

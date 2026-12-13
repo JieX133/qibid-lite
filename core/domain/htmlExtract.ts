@@ -1,54 +1,14 @@
 // Copyright (c) 2026 中山市零启数字科技有限公司. All rights reserved.
 import { findAttachments } from "./attachmentFinder.ts";
+import { decodeHtml, htmlToText, resolveUrl, stripTags } from "./htmlCore.ts";
 import type { AttachmentItem } from "./types.ts";
+
+export { decodeHtml, htmlToText, resolveUrl, stripTags };
 
 /**
  * 与站点无关的 HTML 抽取：从任意列表页挑出公告链接，从任意详情页挑出附件与正文。
  * 不依赖 DOM（服务端运行）；只用稳健的正则 + 打分，宁缺毋滥。
  */
-
-const ENTITY: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " ", "#39": "'" };
-
-export function decodeHtml(text: string): string {
-  return text
-    .replace(/&#x([0-9a-f]+);/gi, (_m, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_m, dec: string) => String.fromCodePoint(Number(dec)))
-    .replace(/&([a-z#0-9]+);/gi, (m, name: string) => ENTITY[name.toLowerCase()] ?? m);
-}
-
-export function stripTags(html: string): string {
-  return decodeHtml(html.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
-}
-
-export function htmlToText(html: string, cap = 40_000): string {
-  const stripped = html
-    .replace(/<(script|style|noscript|iframe)[\s\S]*?<\/\1>/gi, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_all, level: string, inner: string) => `\n${"#".repeat(Math.min(4, Number(level)))} ${stripTags(inner)}\n`)
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|div|li|section|article)>/gi, "\n")
-    .replace(/<\/tr>/gi, "\n")
-    .replace(/<\/t[dh]>/gi, " | ")
-    .replace(/<[^>]+>/g, "");
-  return decodeHtml(stripped)
-    .replace(/\u00a0/g, " ")
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n[ \t]+/g, "\n")
-    .replace(/[ \t]{2,}/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim()
-    .slice(0, cap);
-}
-
-export function resolveUrl(href: string, base: string): string | null {
-  const raw = decodeHtml(href.trim());
-  if (raw === "" || raw.startsWith("#") || /^(javascript|mailto|tel):/i.test(raw)) return null;
-  try {
-    return new URL(raw, base).toString();
-  } catch {
-    return null;
-  }
-}
 
 export interface PageLink {
   url: string;
